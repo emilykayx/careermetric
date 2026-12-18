@@ -178,6 +178,43 @@ td button:hover{background:var(--accent-soft)}
 .limits{margin-top:28px;max-width:76ch;font-size:15px;color:var(--ink-2)}
 .next ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
 footer{margin-top:72px;padding-top:24px;border-top:1px solid var(--rule);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+
+/* playful bits: all motion answers a click, and is switched off for reduced motion */
+button:active,.btn:active{transform:translateY(1px)}
+.info{background:none;border:0;padding:0;font:600 15px var(--body);color:var(--ink);cursor:pointer;display:inline-flex;gap:7px;align-items:center;text-align:left}
+.info:hover{color:var(--accent)}
+.info .i{width:17px;height:17px;border:1px solid var(--accent);border-radius:50%;font:italic 600 11px/15px var(--display);text-align:center;color:var(--accent);flex:none}
+.comp .name{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grow{animation:grow .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{transform:scale(0);opacity:.2}}
+.comp .bar i{transform-origin:left;animation:fillbar .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes fillbar{from{transform:scaleX(0)}}
+.toasts{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:max-content;max-width:92vw}
+.toast{background:var(--ink);color:var(--accent-ink);padding:11px 20px;border-radius:2px;font-size:15px;box-shadow:0 8px 28px rgba(13,33,72,.28);animation:toastin .3s cubic-bezier(.2,.8,.2,1) both}
+.toast.out{animation:toastout .3s ease both}
+@keyframes toastin{from{opacity:0;transform:translateY(14px)}}
+@keyframes toastout{to{opacity:0;transform:translateY(8px)}}
+dialog{border:1px solid var(--accent);background:var(--surface);color:var(--ink);padding:0;width:min(540px,92vw);border-radius:2px;box-shadow:0 20px 60px rgba(13,33,72,.35)}
+dialog::backdrop{background:rgba(13,33,72,.5)}
+dialog[open]{animation:pop .25s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.97)}}
+.dlg-in{padding:28px 28px 24px}
+.dlg-in h3{font-size:28px;font-style:italic;margin-bottom:8px}
+.dlg-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0 8px;padding-top:16px;border-top:1px solid var(--rule)}
+.dlg-nums b{display:block;font:500 28px/1.1 var(--display);color:var(--accent);font-variant-numeric:lining-nums}
+.dlg-nums span{font-size:13px;color:var(--muted)}
+.track{position:relative;height:6px;background:var(--accent-soft);margin:24px 0 8px}
+.track i{position:absolute;top:-7px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--accent);border:3px solid var(--surface);box-shadow:0 0 0 1px var(--accent);animation:slide .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes slide{from{left:0}}
+.ends{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)}
+.specimen .again{margin-top:10px}
+.wel{text-align:left}
+.wel img{width:64px;height:auto;display:block;margin-bottom:14px}
+.wel ol{margin:16px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px;counter-reset:s}
+.wel li{counter-increment:s;display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:baseline}
+.wel li::before{content:counter(s);font:italic 500 24px/1 var(--display);color:var(--accent)}
+.wel li b{display:block}
+.wel li span{font-size:14.5px;color:var(--ink-2)}
 </style>
 </head>
 <body>
@@ -204,6 +241,7 @@ footer{margin-top:72px;padding-top:24px;border-top:1px solid var(--rule);display
       <div class="top"><div class="num" id="hero-num">–</div><span class="tag" id="hero-band"></span></div>
       <div id="hero-radar"></div>
       <p class="cap" id="hero-cap"></p>
+      <button type="button" class="linkish again" id="hero-next">Try another job</button>
     </div>
   </header>
 
@@ -246,11 +284,12 @@ footer{margin-top:72px;padding-top:24px;border-top:1px solid var(--rule);display
             <div class="f"><label for="work_life">Work-life</label><input id="work_life" type="number" min="1" max="5" step="0.1"></div>
           </div>
         </details>
-        <div class="btns"><button type="submit" class="primary">Save to my list</button><button type="button" class="ghost" id="clear">Clear form</button></div>
-        <p class="status" id="save-status" role="status" aria-live="polite"></p>
+        <div class="btns"><button type="submit" class="primary">Save to my list</button><button type="button" class="ghost" id="clear">Clear form</button><button type="button" class="ghost" id="surprise">Try a random job</button></div>
+        <p class="status sr" id="save-status" role="status" aria-live="polite"></p>
       </form>
 
-      <section class="result" aria-live="polite" aria-labelledby="h-score">
+      <section class="result" aria-labelledby="h-score">
+        <p class="sr" id="live" role="status" aria-live="polite"></p>
         <h3 class="sr" id="h-score">Growth Score result</h3>
         <div class="score-head">
           <div class="score" id="score">–</div>
@@ -328,16 +367,31 @@ footer{margin-top:72px;padding-top:24px;border-top:1px solid var(--rule);display
       <ul>
         <li>A Skills Gap Analyzer that compares your skills with a posting's requirements.</li>
         <li>A Career Path Explorer for comparing whole paths, such as Product Manager and Data Analyst.</li>
-        <li>Link import that works outside Claude, through a small backend.</li>
       </ul>
     </div>
   </section>
 
   <footer>
-    <span>By Dorthy Victor, Emily Kay and Janvi Balakrishnan</span>
+    <span>By Emily Kay Mun Sin, Janvi Balakrishnan and Dorthy Victor</span>
+    <button type="button" class="linkish" id="wel-again">Show the welcome again</button>
     <span>Built from Indeed job listings and Glassdoor reviews. One input to your decision, not a verdict.</span>
   </footer>
 </div>
+
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<dialog id="dlg" aria-labelledby="dlg-title"><div class="dlg-in"><div id="dlg-body"></div><div class="btns" style="margin-top:22px"><button type="button" class="primary" id="dlg-close">Got it</button></div></div></dialog>
+
+<dialog id="welcome" aria-labelledby="wel-title"><div class="dlg-in wel">
+  <img id="wel-logo" alt="">
+  <h3 id="wel-title">Welcome to CareerMetric</h3>
+  <p style="margin-top:8px">See how a job's long-term prospects add up, not just what it pays.</p>
+  <ol>
+    <li><div><b>Score a job</b><span>Paste a posting and get a Growth Score from 0 to 100.</span></div></li>
+    <li><div><b>Set what matters</b><span>Weight pay, culture, promotion odds, work-life balance and more.</span></div></li>
+    <li><div><b>Compare your saved jobs</b><span>See which one wins, and whether that changes with your priorities.</span></div></li>
+  </ol>
+  <div class="btns" style="margin-top:24px"><button type="button" class="primary" id="wel-go">Score the example job</button><button type="button" class="ghost" id="wel-close">Explore on my own</button></div>
+</div></dialog>
 
 <script>// Works in the browser (window.GrowthScorer) and in Node (module.exports) for the parity test.
 (function (root) {
@@ -437,12 +491,51 @@ const COLORS = ["var(--c1)", "var(--c2)", "var(--c3)", "var(--c4)"];
 
 const EXAMPLE = {job_title:"Data Analyst", company:"Kaiser Permanente", state:"CA", job_type:"Full-time", salary:"",
   description:"Analyze clinical and operational data using SQL, Python and Tableau. Build dashboards and reports for leadership, partner with care teams to improve patient outcomes. Bachelor's degree in statistics, economics or a related field; 2+ years of analytics experience."};
+const EXTRA = [
+  {job_title:"Registered Nurse", company:"Kaiser Permanente", state:"CA", job_type:"Full-time", salary:"", description:"Provide direct patient care on a medical-surgical unit. Assess patients, administer medications and coordinate with physicians. Active RN license required. 12-hour shifts."},
+  {job_title:"Barista", company:"Starbucks", state:"WA", job_type:"Part-time", salary:"", description:"Prepare drinks, serve customers and keep the store clean. Part-time shifts, no experience needed."},
+  {job_title:"Financial Analyst", company:"Deloitte", state:"NY", job_type:"Full-time", salary:"", description:"Build financial models, prepare forecasts and present findings to clients. Bachelor's degree in finance or accounting."},
+  {job_title:"Data Scientist", company:"Netflix", state:"CA", job_type:"Full-time", salary:"", description:"Build machine learning models and run experiments to improve recommendations. Python, SQL and statistics. Master's degree preferred."},
+  {job_title:"Account Executive", company:"Salesforce", state:"NY", job_type:"Full-time", salary:"", description:"Own a quota and sell cloud software to mid-market customers. Prospect, run demos and close deals. 2+ years of B2B sales."}
+];
 const SAMPLES = [
   EXAMPLE,
   {job_title:"Product Manager", company:"Google", state:"CA", job_type:"Full-time", salary:"", description:"Own the roadmap for a consumer product. Work with engineering and design, write requirements, analyze product metrics and run experiments. 3+ years of product management experience."},
   {job_title:"UX Designer", company:"Adobe", state:"CA", job_type:"Full-time", salary:"", description:"Design end-to-end experiences for creative tools. Run user research, build prototypes in Figma and partner with product managers and engineers. Portfolio required."},
   {job_title:"Software Engineer", company:"Amazon", state:"WA", job_type:"Full-time", salary:"", description:"Build and operate large-scale distributed services. Write production code in Java or Python, take part in on-call rotations, design reviews and code reviews. Bachelor's degree in computer science."}
 ];
+const POOL = SAMPLES.concat(EXTRA);
+const REDUCE = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- small delights: count-up, toasts, confetti ---------- */
+function countUp(el, to) {
+  const html = v => `${Math.round(v)}<small> / 100</small>`, from = el._v || 0;
+  el._v = to; cancelAnimationFrame(el._raf);
+  if (REDUCE() || from === to) { el.innerHTML = html(to); return; }
+  const t0 = performance.now();
+  const step = now => { const k = Math.min(1, (now - t0) / 650), e = 1 - Math.pow(1 - k, 3); el.innerHTML = html(from + (to - from) * e); if (k < 1) el._raf = requestAnimationFrame(step); };
+  el._raf = requestAnimationFrame(step);
+}
+function toast(msg) {
+  const box = $("toasts"), n = document.createElement("div");
+  n.className = "toast"; n.textContent = msg; box.appendChild(n);
+  while (box.children.length > 3) box.firstChild.remove();
+  setTimeout(() => { n.classList.add("out"); setTimeout(() => n.remove(), 350); }, 3400);
+}
+function confetti(x, y) {
+  if (REDUCE()) return;
+  const cols = ["#033982", "#b0640a", "#2b6e47", "#7a3b69", "#9db4dc"];
+  for (let i = 0; i < 40; i++) {
+    const s = document.createElement("i"), a = -Math.PI / 2 + (Math.random() - .5) * 2.4, d = 70 + Math.random() * 170;
+    s.style.cssText = `position:fixed;left:${x}px;top:${y}px;width:${5 + Math.random() * 5}px;height:${8 + Math.random() * 6}px;background:${cols[i % cols.length]};z-index:70;pointer-events:none`;
+    document.body.appendChild(s);
+    if (!s.animate) { s.remove(); continue; }
+    s.animate([{transform: "translate(0,0) rotate(0)", opacity: 1},
+      {transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d + 120}px) rotate(${Math.random() * 720}deg)`, opacity: 0}],
+      {duration: 900 + Math.random() * 600, easing: "cubic-bezier(.2,.7,.3,1)"}).onfinish = () => s.remove();
+  }
+}
+let last = null, animA = true, animC = false;
 
 /* ---------- priorities ---------- */
 const LEVELS = ["Ignore", "Normal", "High", "Top priority"];
@@ -464,7 +557,14 @@ function syncSliders() {
   document.querySelectorAll("#presets button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.p === activePreset)));
 }
 function sameAs(p) { return KEYS.every((k, i) => W[k] === p.w[i]); }
-function setPreset(id) { const p = PRESETS.find(x => x.id === id); Object.assign(W, wFrom(p.w)); activePreset = id; syncSliders(); refresh(); }
+function setPreset(id) {
+  const p = PRESETS.find(x => x.id === id); Object.assign(W, wFrom(p.w)); activePreset = id; syncSliders();
+  animA = true; animC = true; refresh();
+  if (saved.length >= 2) {
+    const top = scored(W).sort((a, b) => b.r.growth_score - a.r.growth_score)[0].s.p;
+    toast(`Under “${p.name}”, ${top.job_title}${top.company ? " at " + top.company : ""} comes out on top.`);
+  } else toast(`Priorities set to “${p.name}”.`);
+}
 $("presets").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setPreset(b.dataset.p); });
 KEYS.forEach(k => $("w-" + k).addEventListener("input", e => {
   W[k] = +e.target.value;
@@ -509,7 +609,7 @@ function confidence(k, r, p) {
 const meter = n => `<b aria-hidden="true">${[1,2,3].map(i => `<i class="${i <= n ? "on" : ""}"></i>`).join("")}</b>`;
 
 /* ---------- radar ---------- */
-function radar(series, label) {
+function radar(series, label, anim) {
   const S = 330, W2 = S + 120, c = S / 2, cx = W2 / 2, R = S * .31, n = KEYS.length;
   const pt = (i, f) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + Math.cos(a) * R * f, c + Math.sin(a) * R * f]; };
   const poly = f => KEYS.map((_, i) => pt(i, f).map(v => v.toFixed(1)).join(",")).join(" ");
@@ -522,8 +622,9 @@ function radar(series, label) {
   });
   series.forEach(s => {
     const pts = KEYS.map((k, i) => pt(i, Math.max(.03, s.pct[k])).map(v => v.toFixed(1)).join(",")).join(" ");
-    g += `<polygon points="${pts}" fill="${s.color}" fill-opacity=".13" stroke="${s.color}" stroke-width="2" stroke-linejoin="round"/>`;
-    g += KEYS.map((k, i) => { const [x, y] = pt(i, Math.max(.03, s.pct[k])); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="${s.color}"/>`; }).join("");
+    let sg = `<polygon points="${pts}" fill="${s.color}" fill-opacity=".13" stroke="${s.color}" stroke-width="2" stroke-linejoin="round"/>`;
+    sg += KEYS.map((k, i) => { const [x, y] = pt(i, Math.max(.03, s.pct[k])); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="${s.color}"><title>${esc((s.name ? s.name + ": " : "") + SHORT[k] + " " + Math.round(s.pct[k] * 100) + " / 100")}</title></circle>`; }).join("");
+    g += `<g${anim ? ` class="grow" style="transform-origin:${cx}px ${c}px"` : ""}>${sg}</g>`;
   });
   return `<svg viewBox="0 0 ${W2} ${S}" width="100%" role="img" aria-label="${esc(label)}">${g}</svg>`;
 }
@@ -552,38 +653,44 @@ function overallConfidence(r, p) {
 
 function update() {
   const p = read();
-  $("ex-tag").hidden = !(p.job_title === EXAMPLE.job_title && p.company === EXAMPLE.company);
+  $("ex-tag").hidden = !POOL.some(x => x.job_title === p.job_title && x.company === p.company && x.description === p.description);
   if (!p.job_title) {
-    $("score").textContent = "–"; $("band").textContent = ""; $("band").className = "tag"; $("conf-line").textContent = "";
+    $("score").textContent = "–"; $("score")._v = 0; $("band").textContent = ""; $("band").className = "tag"; $("conf-line").textContent = "";
     $("meta").textContent = "Enter a job title to see a score."; $("why").innerHTML = ""; $("radar").innerHTML = ""; $("comps").innerHTML = ""; return;
   }
   const r = G.score(p, W), s = r.growth_score, b = bandOf(s);
-  $("score").innerHTML = `${Math.round(s)}<small> / 100</small>`;
+  countUp($("score"), s);
   $("band").className = "tag " + b[0]; $("band").textContent = b[1];
   $("conf-line").textContent = overallConfidence(r, p);
   $("meta").textContent = `Weighted for: ${profileName()}. Occupation: ${r.occupation || "not recognised, using overall averages"}${p.occupation ? " (your choice)" : ""}.`;
   $("co-hint").textContent = p.company ? (r.company_matched ? `Found in reviews as ${r.company_matched}` : "Not found, occupation average used") : " ";
   $("why").innerHTML = whyList(r, p);
   $("radar").innerHTML = radar([{color: "var(--c1)", pct: r.percentiles}],
-    "Radar chart of " + KEYS.map(k => `${SHORT[k]} ${Math.round(r.percentiles[k] * 100)}`).join(", "));
+    "Radar chart of " + KEYS.map(k => `${SHORT[k]} ${Math.round(r.percentiles[k] * 100)}`).join(", "), animA);
+  animA = false;
   $("comps").innerHTML = KEYS.map(k => {
     const pc = r.percentiles[k], cf = confidence(k, r, p);
-    return `<div class="comp"><span class="name">${LABEL[k]}${W[k] !== 1 ? ` <span class="tag neutral">${LEVELS[W[k]]}</span>` : ""}</span><span class="v">${shown(k, r.values[k])}</span>
+    return `<div class="comp"><span class="name"><button type="button" class="info" data-k="${k}" aria-label="About ${LABEL[k]}">${LABEL[k]} <span class="i" aria-hidden="true">i</span></button>${W[k] !== 1 ? ` <span class="tag neutral">${LEVELS[W[k]]}</span>` : ""}</span><span class="v">${shown(k, r.values[k])}</span>
       <div class="bar" title="Better than ${Math.round(pc * 100)}% of occupations"><i style="width:${Math.max(2, pc * 100)}%"></i></div>
       <div class="src"><span>${esc(r.sources[k])}</span><span class="conf">${meter(cf.lvl)} ${cf.word} confidence</span></div>
       <div class="src"><span>${esc(cf.kind)}</span><span>${Math.round(pc * 100)} / 100</span></div></div>`;
   }).join("");
+  last = {r, p};
+  $("live").textContent = `Growth Score ${Math.round(s)} out of 100. ${b[1]}.`;
 }
 let t; FIELDS.concat(["pay_unit"]).forEach(f => $(f).addEventListener("input", () => { clearTimeout(t); t = setTimeout(update, 150); }));
 
-/* ---------- hero specimen (real model output for the example) ---------- */
-(function heroSpecimen() {
-  const r = G.score(EXAMPLE, wFrom(PRESETS[0].w)), b = bandOf(r.growth_score);
-  $("hero-num").innerHTML = `${Math.round(r.growth_score)}<small> / 100</small>`;
+/* ---------- hero specimen (real model output; cycles through the samples) ---------- */
+let heroI = 0;
+function heroShow(i) {
+  const p = SAMPLES[i], r = G.score(p, wFrom(PRESETS[0].w)), b = bandOf(r.growth_score);
+  countUp($("hero-num"), r.growth_score);
   $("hero-band").className = "tag " + b[0]; $("hero-band").textContent = b[1];
-  $("hero-radar").innerHTML = radar([{color: "var(--c1)", pct: r.percentiles}], "Radar chart for the example job");
-  $("hero-cap").textContent = "Real model output for a Data Analyst at Kaiser Permanente in California, with pay predicted from the posting text.";
-})();
+  $("hero-radar").innerHTML = radar([{color: "var(--c1)", pct: r.percentiles, name: p.job_title}], `Radar chart for a ${p.job_title} at ${p.company}`, true);
+  $("hero-cap").textContent = `Real model output for a ${p.job_title} at ${p.company} in ${p.state}, with pay predicted from the posting text.`;
+}
+$("hero-next").addEventListener("click", () => { heroI = (heroI + 1) % SAMPLES.length; heroShow(heroI); });
+heroShow(0);
 
 /* ---------- saved list and comparison ---------- */
 const KEY = "growth-calc-saved";
@@ -633,9 +740,10 @@ function drawCompare() {
     }).join("") + `</tbody></table></div>`;
 
   const chart = chosen.length
-    ? radar(chosen.map(x => ({color: colorOf(x.s.id), pct: x.r.percentiles})), "Radar chart comparing " + chosen.map(x => x.s.p.job_title).join(", ")) +
+    ? radar(chosen.map(x => ({color: colorOf(x.s.id), pct: x.r.percentiles, name: x.s.p.job_title})), "Radar chart comparing " + chosen.map(x => x.s.p.job_title).join(", "), animC) +
       `<div class="legend">${chosen.map(x => `<span><i style="background:${colorOf(x.s.id)}"></i>${esc(x.s.p.job_title)}${x.s.p.company ? ", " + esc(x.s.p.company) : ""}</span>`).join("")}</div>`
     : `<p class="muted">Tick up to four jobs to draw them on the chart.</p>`;
+  animC = false;
 
   const ks = KEYS;
   const heat = `<div class="tbl"><table class="heat"><caption class="sr">Percentile for each factor</caption><thead><tr><th scope="col">Job</th>${ks.map(k => `<th scope="col" class="n" style="text-align:center">${SHORT[k]}</th>`).join("")}</tr></thead><tbody>` +
@@ -672,12 +780,15 @@ $("cmp-root").addEventListener("change", e => {
 $("cmp-root").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.rm) { saved = saved.filter(s => s.id !== b.dataset.rm); pick.delete(b.dataset.rm); persist(); drawCompare(); }
-  if (b.dataset.act === "samples") { SAMPLES.forEach(p => { if (!saved.some(s => s.p.job_title === p.job_title && s.p.company === p.company)) addJob(p); }); persist(); drawCompare(); }
+  if (b.dataset.act === "samples") { animC = true; SAMPLES.forEach(p => { if (!saved.some(s => s.p.job_title === p.job_title && s.p.company === p.company)) addJob(p); }); persist(); drawCompare(); }
   if (b.dataset.act === "clear") { saved = []; pick.clear(); persist(); drawCompare(); }
 });
 $("form").addEventListener("submit", e => {
   e.preventDefault(); const p = read(); if (!p.job_title) return;
-  addJob(p); persist(); drawCompare();
+  const sc = Math.round(G.score(p, W).growth_score);
+  animC = true; addJob(p); persist(); drawCompare();
+  toast(`Saved ${p.job_title}${p.company ? " at " + p.company : ""}: ${sc} / 100`);
+  if (sc >= 80 && e.submitter) { const bb = e.submitter.getBoundingClientRect(); confetti(bb.left + bb.width / 2, bb.top); }
   $("save-status").textContent = `Saved “${p.job_title}”. See it in the comparison below.`; $("save-status").dataset.kind = "ok";
 });
 $("clear").addEventListener("click", () => { fill({state: "Other/Remote", job_type: "unknown"}); $("save-status").textContent = ""; update(); $("job_title").focus(); });
@@ -782,6 +893,50 @@ $("from-text").addEventListener("click", async () => {
   $("fetch").addEventListener("click", fromLink);
   $("link").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); fromLink(); } });
 })();
+
+/* ---------- random job ---------- */
+let lastPool = 0;
+$("surprise").addEventListener("click", () => {
+  let i; do { i = Math.floor(Math.random() * POOL.length); } while (i === lastPool && POOL.length > 1);
+  lastPool = i; const p = POOL[i];
+  fill(p); setStatus("ok", "Loaded a sample posting. Replace it with yours."); animA = true; update();
+  toast(`${p.job_title} at ${p.company}: ${Math.round(last.r.growth_score)} / 100`);
+});
+
+/* ---------- factor explainer pop-up ---------- */
+const FACT = {
+  salary: ["Yearly pay. Higher is better.", "The pay you enter. With none, a model trained on about 120,000 postings predicts it from the title, description, state and job type."],
+  culture_diversity: ["Glassdoor's culture and diversity rating, from 1 to 5 stars.", "Reviews of this company, blended with the occupation average. Companies with few reviews lean on the average."],
+  career_opportunities: ["Glassdoor's career opportunities rating, from 1 to 5 stars.", "Reviews of this company, blended with the occupation average."],
+  job_openings: ["How many postings exist for this kind of job. More postings means more demand.", "Counted from the Indeed listings the model was built on, by occupation."],
+  promotion_likelihood: ["The share of reviews that suggest room to move up.", "A text model reads each Glassdoor review and estimates the chance the writer sees a path to promotion."],
+  work_life: ["Glassdoor's work-life balance rating, from 1 to 5 stars.", "Reviews of this company, blended with the occupation average."],
+  burnout_rate: ["The share of reviews that suggest burnout. Lower is better, so it is flipped in the score.", "A text model reads each Glassdoor review and estimates the chance the writer is burned out."]
+};
+$("comps").addEventListener("click", e => {
+  const b = e.target.closest(".info"); if (!b || !last) return;
+  const k = b.dataset.k, r = last.r, pc = r.percentiles[k], occ = r.occupation ? MODEL.occupations[r.occupation] : MODEL.overall, cf = confidence(k, r, last.p);
+  $("dlg-body").innerHTML = `<h3 id="dlg-title">${LABEL[k]}</h3><p>${FACT[k][0]}</p><p class="muted small" style="margin-top:6px">${FACT[k][1]}</p>
+    <div class="dlg-nums"><div><b>${shown(k, r.values[k])}</b><span>this job</span></div><div><b>${shown(k, occ[k])}</b><span>${r.occupation ? "typical for " + esc(r.occupation) : "typical overall"}</span></div><div><b>${Math.round(pc * 100)}</b><span>out of 100</span></div></div>
+    <div class="track"><i style="left:${pc * 100}%"></i></div><div class="ends"><span>Worst of 44 occupations</span><span>Best of 44</span></div>
+    <p class="small" style="margin-top:16px">Source: ${esc(r.sources[k])}. Confidence: ${cf.word.toLowerCase()}.</p>`;
+  if ($("dlg").showModal) $("dlg").showModal();
+});
+$("dlg-close").addEventListener("click", () => $("dlg").close());
+$("dlg").addEventListener("click", e => { if (e.target === $("dlg")) $("dlg").close(); });
+
+/* ---------- first-visit welcome ---------- */
+const SEEN = "careermetric-welcome-seen";
+$("wel-logo").src = document.querySelector(".mast img").src;
+function openWelcome() { if ($("welcome").showModal) $("welcome").showModal(); }
+function closeWelcome() { $("welcome").close(); try { localStorage.setItem(SEEN, "1"); } catch (e) {} }
+$("wel-close").addEventListener("click", closeWelcome);
+$("wel-go").addEventListener("click", () => { closeWelcome(); $("analyze").scrollIntoView({behavior: REDUCE() ? "auto" : "smooth"}); animA = true; fill(EXAMPLE); update(); });
+$("welcome").addEventListener("click", e => { if (e.target === $("welcome")) closeWelcome(); });
+$("welcome").addEventListener("cancel", () => { try { localStorage.setItem(SEEN, "1"); } catch (e) {} });
+$("wel-again").addEventListener("click", openWelcome);
+let seen = false; try { seen = localStorage.getItem(SEEN) === "1"; } catch (e) {}
+if (!seen) setTimeout(openWelcome, 500);
 
 fill(EXAMPLE); syncSliders(); refresh();
 </script>
